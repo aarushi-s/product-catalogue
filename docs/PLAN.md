@@ -21,11 +21,12 @@ React -> /api -> routes -> services -> ProductProvider -> Fake Store API
 | Endpoint | Success | Errors |
 |---|---|---|
 | `GET /api/products/featured` | `{ items }` | 503 |
+| `GET /api/products` | `{ items }` | 503 |
 | `GET /api/products?q=term` | `{ items }` | 400, 503 |
 | `GET /api/products/:id` | `Product` | 400, 404, 503 |
 | `GET /api/products/:id/image` | image | 400, 404, 503 |
 | `GET /api/categories` | `{ items }` | 503 |
-| `GET /api/categories/:slug` | `{ category, topRated, others }` | 404, 503 |
+| `GET /api/categories/:slug` | `{ category, topRated, others }` | 400, 404, 503 |
 | `POST /api/enquiries` | 201 `{ reference }` | 400, 404, 413, 429, 502, 503 |
 | `GET /api/health` | `{ status }` | |
 
@@ -34,7 +35,7 @@ Errors: `{ "error": { "code", "message", "fields"? } }`
 ## Stages
 - [x] 0. Setup
 - [x] 1. Contracts and product provider
-- [ ] 2. Catalogue API
+- [x] 2. Catalogue API
 - [ ] 3. Enquiry API
 - [ ] 4. Browsing pages
 - [ ] 5. Enquiry form

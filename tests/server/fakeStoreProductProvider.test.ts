@@ -34,6 +34,7 @@ const makeProvider = (timeoutMs = 5000) =>
     baseUrl: 'https://source.test/',
     timeoutMs,
     cache: { ttlMs: 60_000, maxEntries: 10 },
+    imageCache: { ttlMs: 60_000, maxEntries: 10 },
   });
 
 beforeEach(() => void vi.stubGlobal('fetch', fetchMock));
@@ -115,6 +116,84 @@ describe('listCategories', () => {
       { slug: 'mens-clothing', name: "men's clothing" },
     ]);
     expect(fetchMock.mock.calls[0]?.[0]).toBe('https://source.test/products/categories');
+  });
+});
+
+describe('getProductImage', () => {
+  const png = new Uint8Array([137, 80, 78, 71]);
+
+  /** Serves the product list, then the given response for any other address. */
+  const serveImage = (image: () => Response, source: unknown = external.image) =>
+    fetchMock.mockImplementation(async (url) =>
+      String(url).endsWith('/products') ? Response.json([{ ...external, image: source }]) : image(),
+    );
+  const imageResponse = (body: BodyInit, type = 'image/png') =>
+    new Response(body, { headers: { 'Content-Type': type } });
+  const requestedUrls = () => fetchMock.mock.calls.map(([url]) => String(url));
+
+  it('fetches the image from the address in the product data', async () => {
+    serveImage(() => imageResponse(png));
+    const image = await makeProvider().getProductImage('1');
+
+    expect(image?.contentType).toBe('image/png');
+    expect([...(image?.data ?? [])]).toEqual([...png]);
+    expect(requestedUrls()).toEqual(['https://source.test/products', external.image]);
+  });
+
+  it('refuses redirects, which could lead to another host', async () => {
+    serveImage(() => imageResponse(png));
+    await makeProvider().getProductImage('1');
+
+    for (const [, init] of fetchMock.mock.calls) expect(init?.redirect).toBe('error');
+  });
+
+  it.each([
+    'https://evil.test/img/1.png',
+    'https://source.test.evil.test/img/1.png',
+    'https://source.test@evil.test/img/1.png',
+    'https://source.test:8443/img/1.png',
+    'http://source.test/img/1.png',
+    'http://169.254.169.254/latest/meta-data',
+    'file:///etc/passwd',
+    'not a url',
+    null,
+  ])('never fetches the image address %s', async (source) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    serveImage(() => imageResponse(png), source);
+
+    expect(await makeProvider().getProductImage('1')).toBeUndefined();
+    expect(requestedUrls()).toEqual(['https://source.test/products']);
+  });
+
+  it('returns undefined for an unknown product without fetching an image', async () => {
+    serveImage(() => imageResponse(png));
+
+    expect(await makeProvider().getProductImage('999')).toBeUndefined();
+    expect(requestedUrls()).toEqual(['https://source.test/products']);
+  });
+
+  it('returns undefined when the source has no such image', async () => {
+    serveImage(() => new Response('', { status: 404 }));
+    expect(await makeProvider().getProductImage('1')).toBeUndefined();
+  });
+
+  it.each(['text/html', 'image/svg+xml', ''])('rejects the content type "%s"', async (type) => {
+    serveImage(() => imageResponse('<svg onload="alert(1)"/>', type));
+    await expect(makeProvider().getProductImage('1')).rejects.toMatchObject(unavailable);
+  });
+
+  it('rejects an image over 5 MB, even when no size is declared', async () => {
+    serveImage(() => imageResponse(new Uint8Array(5 * 1024 * 1024 + 1)));
+    await expect(makeProvider().getProductImage('1')).rejects.toMatchObject(unavailable);
+  });
+
+  it('fetches a repeated image once', async () => {
+    serveImage(() => imageResponse(png));
+    const provider = makeProvider();
+    await provider.getProductImage('1');
+    await provider.getProductImage('1');
+
+    expect(requestedUrls().filter((url) => url === external.image)).toHaveLength(1);
   });
 });
 

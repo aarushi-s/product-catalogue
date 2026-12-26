@@ -29,9 +29,20 @@
 - Checks beyond the test suite: broke the code in six ways on scratch copies to confirm that tests
   failed each time, and ran the provider against the live API and a stalled local server.
 
+### Stage 2: catalogue API
+- The AI wrote `CatalogueService`, the catalogue routes, the shared error handler, the image proxy,
+  and their tests.
+- The AI picked the 5 featured product IDs as an example. The author should confirm or change them
+  in `server/config/featured.ts`.
+- Checks beyond the test suite: broke the image, sorting and search rules in six ways on scratch
+  copies to confirm that tests failed each time, ran every endpoint against the live API, and ran
+  the server with the product source unavailable.
+
 ## Where the AI was wrong
 - An early plan would have sent Fake Store image links to the browser, breaking the rule that the
   client never calls it. The AI corrected this when planning again from the author's written
   requirement.
 - The first version of the cache needed type casts and kept an expired entry if reloading it
   failed. The AI found both when reviewing its own code, before the tests were written.
+- The first version of the image data parsing was more complicated than needed. The AI simplified
+  it when reviewing its own code.

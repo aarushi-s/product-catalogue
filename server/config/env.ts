@@ -11,6 +11,8 @@ const envSchema = z.object({
   PRODUCT_API_TIMEOUT_MS: positiveInt.default(5000),
   PRODUCT_CACHE_TTL_MS: positiveInt.default(60_000),
   PRODUCT_CACHE_MAX_ENTRIES: positiveInt.default(100),
+  IMAGE_CACHE_TTL_MS: positiveInt.default(3_600_000),
+  IMAGE_CACHE_MAX_ENTRIES: positiveInt.default(50),
   // No default: a wrong or missing inbox would silently lose enquiries.
   SALES_INBOX_EMAIL: z.email(),
   MAIL_FROM: z.email().default('catalogue@example.com'),

@@ -26,6 +26,18 @@
   because a future source may return fewer details in its list. The two can differ until the
   cache expires.
 
+- **Listing and search share one endpoint.** `GET /api/products` returns everything and `?q=`
+  narrows it. A blank `q` is an error, so an empty search never looks like a full result.
+- **The image proxy accepts only a product ID.** The image address comes from the product data and
+  must match the configured scheme, host and port. Redirects, SVG files, non-images and anything
+  over 5 MB are refused. Images are cached on the server (50 images, 1 hour) and in the browser.
+- **Rules live in the service, not the provider.** Ranking and search work for any product source.
+  With thousands of products, search would move into the provider.
+
+## Known limits
+- Search matches parts of words, so "men" also finds "women" and "elements".
+- Featured product IDs belong to Fake Store and must be updated if the source changes.
+
 ## Simplified or left out
 - **Database:** nothing in the criteria needs one. The trade-off is that the email is the only
   record of an enquiry, so a failed email must show the customer an error.

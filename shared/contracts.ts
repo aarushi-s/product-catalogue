@@ -45,6 +45,21 @@ export type Product = z.infer<typeof productSchema>;
 
 export const productImagePath = (id: string) => `/api/products/${id}/image`;
 
+export interface ProductList {
+  items: readonly Product[];
+}
+
+export interface CategoryList {
+  items: readonly Category[];
+}
+
+export interface CategoryPage {
+  category: Category;
+  topRated: readonly Product[];
+  /** The rest of the category. Never repeats a top rated product. */
+  others: readonly Product[];
+}
+
 // --- Enquiries ---
 
 // Name and email end up in email headers, where a line break could inject extra headers.
