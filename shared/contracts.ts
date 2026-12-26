@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Zod speeds itself up by generating code, which our Content Security Policy blocks in the
+// browser. This turns that off, and must run before any schema is created.
+z.config({ jitless: true });
+
 // The API contract, in our own terms. Nothing here should reflect a particular
 // product source: providers convert their data into these shapes.
 

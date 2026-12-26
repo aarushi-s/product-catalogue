@@ -45,7 +45,19 @@
   Behind a load balancer, `TRUSTED_PROXIES` must be set, or all customers share one limit.
 - **Logs hold the enquiry reference, not the customer's details.**
 
+- **The search term lives in the address** (`/search?q=...`), so searches can be shared and the
+  Back button works. Nothing is sent while typing.
+- **One small hook loads data (`useApi`)**, not a library such as TanStack Query. It covers loading,
+  errors, retry and late replies. A library would earn its place once pages need shared caching.
+- **The website trusts the shape of successful API replies.** Both sides share the same types, and
+  the backend has already validated the data. Error replies are checked.
+- **The look is a placeholder.** Colours, type and shape are in `web/theme.css`, and the name and
+  strapline are in `web/brand.ts`, ready for the creative work.
+- **Zod's code generation is turned off**, because the strict CSP blocks it in the browser.
+
 ## Known limits
+- Going back to a page loads its data again, because the website keeps no cache. The backend's
+  cache makes this quick.
 - If the connection drops just after the mail server accepts an email, the customer sees an error
   and may send it again. Sales would then get two emails with different references.
 - The customer gets no confirmation email. The criteria ask only for an on-screen message.

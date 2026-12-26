@@ -37,7 +37,7 @@ Errors: `{ "error": { "code", "message", "fields"? } }`
 - [x] 1. Contracts and product provider
 - [x] 2. Catalogue API
 - [x] 3. Enquiry API
-- [ ] 4. Browsing pages
+- [x] 4. Browsing pages
 - [ ] 5. Enquiry form
 - [ ] 6. Docker and full journey check
 - [ ] 7. Documents and fresh-copy check

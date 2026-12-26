@@ -48,6 +48,11 @@
   name and message; tried mail servers that refused, stalled, were offline or had no encryption;
   and broke the code in six ways on scratch copies to confirm that tests failed each time.
 
+### Stage 4: browsing pages
+- The AI wrote the theme, API client, components, pages and UI tests from the author's spec, and
+  chose the placeholder name, wording and colours.
+- The AI checked the production build in a browser at desktop and phone sizes, with live data.
+
 ## Where the AI was wrong
 - An early plan would have sent Fake Store image links to the browser, breaking the rule that the
   client never calls it. The AI corrected this when planning again from the author's written
@@ -56,3 +61,6 @@
   failed. The AI found both when reviewing its own code, before the tests were written.
 - The first version of the image data parsing was more complicated than needed. The AI simplified
   it when reviewing its own code.
+- Stage 4 passed every test with two faults that only showed in a real browser: tall pictures made
+  product tiles uneven, and Zod triggered a CSP error on every page. The AI found both by looking
+  at the running site, and fixed them.

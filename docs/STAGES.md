@@ -10,6 +10,7 @@ will carry their real dates.
 | 1. Contracts and provider | `shared/contracts.ts`, `server/errors.ts`, `server/cache.ts`, product provider interface and Fake Store implementation | 55 tests, type check, build |
 | 2. Catalogue API | `CatalogueService`, catalogue routes, error handler, featured products setting, image proxy | 116 tests, type check, build. Complete: author's six-point review passed with no code changes |
 | 3. Enquiry API | `EmailProvider`, `SmtpEmailProvider`, `EnquiryService`, enquiry route with rate limit and body limit | 144 tests, type check, build, real delivery through Mailpit |
+| 4. Browsing pages | Theme, API client, layout, search bar, category menu, home, category, search, product and not found pages | 167 tests, type check, build, checked in a browser at desktop and phone sizes |
 
 From Stage 1 onwards, a copy of the project at the end of each stage is kept in `.snapshots/`,
 which is not committed. Stage 0 has no copy, so it will be committed together with Stage 1.

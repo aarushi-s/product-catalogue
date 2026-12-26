@@ -4,22 +4,9 @@ import type { EmailMessage, EmailProvider } from '../server/providers/email/Emai
 import type { ProductImage, ProductProvider } from '../server/providers/product/ProductProvider';
 import { CatalogueService } from '../server/services/catalogueService';
 import { EnquiryService } from '../server/services/enquiryService';
+import { audio, mensClothing } from './fixtures';
 
-export const audio: Category = { slug: 'audio', name: 'audio' };
-export const mensClothing: Category = { slug: 'mens-clothing', name: "men's clothing" };
-
-export function makeProduct(id: string, overrides: Partial<Product> = {}): Product {
-  return {
-    id,
-    title: `Product ${id}`,
-    description: 'A product.',
-    imageUrl: `/api/products/${id}/image`,
-    price: { amount: 10, currency: 'USD' },
-    category: audio,
-    rating: { average: 3, count: 10 },
-    ...overrides,
-  };
-}
+export * from './fixtures';
 
 /** A product source held in memory. It also shows that the source can be swapped. */
 export class FakeProductProvider implements ProductProvider {

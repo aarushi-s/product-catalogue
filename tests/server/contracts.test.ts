@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { enquirySchema, productIdSchema, searchTermSchema } from '../../shared/contracts';
 
 const enquiry = { productId: '1', name: 'Sam Lee', email: 'sam@example.com' };
+
+it('keeps Zod from generating code, which our CSP blocks in the browser', () => {
+  expect(z.config().jitless).toBe(true);
+});
 
 describe('productIdSchema', () => {
   it.each(['1', 'sku_42', 'abc-DEF'])('accepts %s', (id) => {
