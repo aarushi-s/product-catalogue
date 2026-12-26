@@ -60,6 +60,13 @@
 - The AI ran the whole journey in a browser with Mailpit: a form with mistakes, a real mail outage,
   a retry that kept the customer's details, and a triple click that sent one email.
 
+### Stage 6: Docker
+- The AI wrote the Docker files, the clean shutdown and the README from the author's spec.
+- The AI started everything from a clean copy with no `.env`, planted fake secret files to confirm
+  they stayed out of the image, and ran the full journey in a browser with a mail outage.
+- While running the site, the author found that slow product images were being given up on. The AI
+  measured it, and it is recorded as a known limit in `DECISIONS.md`.
+
 ## Where the AI was wrong
 - An early plan would have sent Fake Store image links to the browser, breaking the rule that the
   client never calls it. The AI corrected this when planning again from the author's written
@@ -71,3 +78,5 @@
 - Stage 4 passed every test with two faults that only showed in a real browser: tall pictures made
   product tiles uneven, and Zod triggered a CSP error on every page. The AI found both by looking
   at the running site, and fixed them.
+- The server's startup message gave port 3000, which is wrong for anyone using Docker, where the
+  site is on 8080. The AI noticed when starting the containers, and reworded it.

@@ -6,6 +6,7 @@ The agreed plan is in `docs/PLAN.md`. Record new assumptions in `DECISIONS.md`.
 
 ## Commands
 - `npm run dev`: API on :3000 and website on :5173 (needs `.env`, copied from `.env.example`)
+- `docker compose up --build`: the production build on :8080, with Mailpit on :8025
 - `npm test`, `npm run typecheck`, `npm run build`: all three must pass before a stage is done
 
 ## Boundaries

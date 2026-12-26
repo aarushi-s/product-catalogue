@@ -56,11 +56,23 @@
 - **The form opens on the product page**, so the customer can still see the product.
 - **"Thank you" needs a 201 reply.** If the connection drops, the form says it could not confirm
   the enquiry was sent, because it may have been.
+- **One container serves the website and the API**, so there is one address, no cross-origin setup
+  and one thing to deploy. On AWS it could run as it is on ECS, with SES as the mail server.
+- **Docker starts without any settings.** Compose supplies a default sales inbox, which is safe
+  because Mailpit catches everything. The server itself still refuses to start without one.
+- **The container has few privileges.** It does not run as root, cannot change its own files, and
+  its image leaves out everything not listed in `.dockerignore`, so new secrets stay out.
+- **React is a development dependency**, because it is built into the website and the server never
+  loads it. `tsx` is a runtime one, because it runs the TypeScript server without a build step.
+- **The health check covers only the app itself.** Including Fake Store or the mail server would
+  restart a healthy app whenever one of them had a problem.
 - **The look is a placeholder.** Colours, type and shape are in `web/theme.css`, and the name and
   strapline are in `web/brand.ts`, ready for the creative work.
 - **Zod's code generation is turned off**, because the strict CSP blocks it in the browser.
 
 ## Known limits
+- An image that takes over 5 seconds shows as "No image" until the page is reloaded. This was seen
+  once during development. A single automatic retry would help.
 - Details typed into the form are lost if the customer reloads or leaves the page.
 - Going back to a page loads its data again, because the website keeps no cache. The backend's
   cache makes this quick.

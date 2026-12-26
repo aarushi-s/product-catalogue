@@ -37,7 +37,10 @@ const app = createApp({
   webDir: isProduction ? path.resolve(import.meta.dirname, '../dist') : undefined,
 });
 
-app.listen(env.PORT, (error) => {
+const server = app.listen(env.PORT, (error) => {
   if (error) throw error;
-  console.log(`API listening on http://localhost:${env.PORT}`);
+  console.log(`Server ready on port ${env.PORT}`);
 });
+
+// Docker and AWS send SIGTERM to stop a container. Finish current requests, then exit.
+process.on('SIGTERM', () => server.close());
