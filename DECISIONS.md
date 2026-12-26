@@ -34,7 +34,23 @@
 - **Rules live in the service, not the provider.** Ranking and search work for any product source.
   With thousands of products, search would move into the provider.
 
+- **"Thank you" means the mail server accepted the email.** The customer waits for that answer
+  (up to 10 seconds per step if the server stalls) instead of the email being queued. This is
+  honest without a database, but slower, and acceptance does not prove it reached the inbox.
+- **`EnquiryService` validates enquiries itself**, so no other caller can skip the checks.
+- **Sales can reply straight to the customer.** The customer is the Reply-To address, not the
+  sender, because sending as the customer's address would fail spam checks.
+- **A mail login is only sent over an encrypted connection.** Without one, sending fails.
+- **Enquiries are limited to 10 attempts per IP address every 15 minutes**, counting failures.
+  Behind a load balancer, `TRUSTED_PROXIES` must be set, or all customers share one limit.
+- **Logs hold the enquiry reference, not the customer's details.**
+
 ## Known limits
+- If the connection drops just after the mail server accepts an email, the customer sees an error
+  and may send it again. Sales would then get two emails with different references.
+- The customer gets no confirmation email. The criteria ask only for an on-screen message.
+- The rate limit is kept in memory, so it resets on restart and each server counts separately.
+  People sharing one internet connection also share a limit.
 - Search matches parts of words, so "men" also finds "women" and "elements".
 - Featured product IDs belong to Fake Store and must be updated if the source changes.
 

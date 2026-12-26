@@ -38,6 +38,16 @@
   copies to confirm that tests failed each time, ran every endpoint against the live API, and ran
   the server with the product source unavailable.
 
+### Stage 3: enquiry API
+- The AI wrote the `EmailProvider` interface, `SmtpEmailProvider`, `EnquiryService`, the enquiry
+  route and their tests, from the author's detailed spec.
+- The AI added three things the spec did not ask for: a `TRUSTED_PROXIES` setting, so rate
+  limiting works behind a load balancer; a refusal to send a mail login without encryption; and a
+  startup check for half-completed mail logins.
+- Checks beyond the test suite: sent a real enquiry through Mailpit with awkward characters in the
+  name and message; tried mail servers that refused, stalled, were offline or had no encryption;
+  and broke the code in six ways on scratch copies to confirm that tests failed each time.
+
 ## Where the AI was wrong
 - An early plan would have sent Fake Store image links to the browser, breaking the rule that the
   client never calls it. The AI corrected this when planning again from the author's written

@@ -6,7 +6,7 @@ import { z } from 'zod';
 // --- Catalogue ---
 
 /** IDs are strings because a future product source may not use numbers. */
-export const productIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid product ID');
+export const productIdSchema = z.string('Invalid product ID').regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid product ID');
 
 export const categorySlugSchema = z
   .string()
@@ -63,17 +63,19 @@ export interface CategoryPage {
 // --- Enquiries ---
 
 // Name and email end up in email headers, where a line break could inject extra headers.
-const singleLine = (max: number) =>
+// The pattern refuses every control character and Unicode line separator, not only CR and LF.
+const singleLine = (max: number, missing: string) =>
   z
-    .string()
+    .string(missing)
     .trim()
+    .min(1, missing)
     .max(max, `Use ${max} characters or fewer`)
-    .regex(/^[^\r\n]*$/, 'Must be a single line');
+    .regex(/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u, 'Must be a single line');
 
 export const enquirySchema = z.object({
   productId: productIdSchema,
-  name: singleLine(100).min(1, 'Enter your name'),
-  email: singleLine(254).pipe(z.email('Enter a valid email')),
+  name: singleLine(100, 'Enter your name'),
+  email: singleLine(254, 'Enter your email').pipe(z.email('Enter a valid email')),
   phone: z
     .string()
     .trim()
@@ -82,6 +84,11 @@ export const enquirySchema = z.object({
   message: z.string().trim().max(2000, 'Use 2000 characters or fewer').optional(),
 });
 export type Enquiry = z.infer<typeof enquirySchema>;
+
+export interface EnquiryReceipt {
+  /** Quoted to the customer and in the email, so both sides can refer to it. */
+  reference: string;
+}
 
 // --- Errors ---
 

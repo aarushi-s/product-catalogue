@@ -33,6 +33,8 @@ describe('enquirySchema', () => {
   it.each([
     ['name', ' '],
     ['name', 'Sam\r\nBcc: victim@example.com'],
+    ['name', 'Sam\u2028Email: fake@example.com'],
+    ['name', 'x'.repeat(101)],
     ['email', 'not-an-email'],
     ['email', 'sam@example.com\nBcc: victim@example.com'],
     ['phone', 'call me'],

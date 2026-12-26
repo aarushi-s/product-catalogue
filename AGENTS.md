@@ -11,6 +11,7 @@ The agreed plan is in `docs/PLAN.md`. Record new assumptions in `DECISIONS.md`.
 ## Boundaries
 - `shared/`: Zod schemas and types for the API. The only code both sides import.
 - `server/routes/`: validate input, call a service, choose the status. No business rules.
+  Enquiries are the exception: `EnquiryService` validates them, so no caller can skip it.
 - `server/services/`: business rules. No Express, HTTP or SMTP imports.
 - `server/providers/`: the only code that knows Fake Store or SMTP. Convert to our types here.
 - `server/server.ts`: the only place that chooses which providers to use.

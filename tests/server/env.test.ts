@@ -21,4 +21,11 @@ describe('loadEnv', () => {
   it('treats blank optional settings as not set', () => {
     expect(loadEnv({ SALES_INBOX_EMAIL: 'team@shop.test', SMTP_USER: '' }).SMTP_USER).toBeUndefined();
   });
+
+  it('accepts a complete SMTP login but refuses half of one', () => {
+    const base = { SALES_INBOX_EMAIL: 'team@shop.test', SMTP_USER: 'mailer' };
+
+    expect(loadEnv({ ...base, SMTP_PASSWORD: 'example' }).SMTP_USER).toBe('mailer');
+    expect(() => loadEnv(base)).toThrow(/SMTP_USER and SMTP_PASSWORD/);
+  });
 });

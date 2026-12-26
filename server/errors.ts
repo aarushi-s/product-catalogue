@@ -42,6 +42,18 @@ export function parseField<T>(schema: z.ZodType<T>, field: string, value: unknow
   });
 }
 
+/** Validates an object such as a form, reporting the first problem with each field. */
+export function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+
+  const fields: Record<string, string> = {};
+  for (const { path, message } of result.error.issues) {
+    if (path.length > 0) fields[String(path[0])] ??= message;
+  }
+  throw new AppError('VALIDATION_FAILED', 'Please check the details you entered.', { fields });
+}
+
 export const apiNotFound: RequestHandler = () => {
   throw new AppError('NOT_FOUND', 'There is nothing at this address.');
 };
