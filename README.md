@@ -153,7 +153,7 @@ docker compose logs app
 - [`AI_USAGE.md`](AI_USAGE.md): how AI was used
 - [`docs/PLAN.md`](docs/PLAN.md): the plan and API
 
-## Submission
+## Time spent
 
-- Assignment received: **[DATE TO BE CONFIRMED]**
-- Time spent: **[TO BE COMPLETED BY THE AUTHOR]**
+2 to 3 hours of the author's time in total. Most of it went on planning and reviewing, while the AI did
+most of the building and testing.

@@ -3,10 +3,10 @@
 What was built, in order, and how it was checked. The author reviewed and approved each stage before
 the next began. The test counts are the totals at the end of each stage.
 
-Git is set up after implementation, at the author's request. A copy of the project at the end of each
-stage, from Stage 1 onwards, is kept in `.snapshots/`, which is not committed. The commits will follow
-these stages and carry the real dates they were made. Stage 0 has no copy, so it will be committed
-together with Stage 1.
+Git was set up after implementation, at the author's request. A copy of the project was kept at the end
+of each stage, from Stage 1 onwards, and the commits were made from those copies. Their dates are when
+they were committed, not when the work was done. Stage 0 had no copy, so it shares a commit with
+Stage 1.
 
 | Stage | Tests | Type check | Build |
 |---|---|---|---|

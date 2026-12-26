@@ -1,13 +1,11 @@
 # AI usage
 
-> Drafted by the AI from the working session. **The author must check it, complete the marked
-> placeholders, and delete this note before submission.**
+Drafted by Claude Code from the working session, and approved by the author.
 
 ## Tools
 
 - **Claude Code**, in the Claude desktop app, with **Claude Opus 5.6**. It wrote the code, tests and
   documents, and ran the checks.
-- **[AUTHOR TO CONFIRM: any other AI tools used, for example to draft prompts]**
 
 ## How the work was directed
 
@@ -60,12 +58,6 @@ to defend:
 | The server announced "localhost:3000", which is wrong in Docker, where the site is on 8080 | The AI read the container's log as a reviewer would | The message now gives only the port |
 | The first cache kept an expired entry if reloading it failed, and needed type workarounds | The AI reviewed its own code before writing the tests | Expired entries are removed when read, and the workarounds are gone |
 | No copy of the project was kept after Stage 0, so it cannot have its own commit | The AI noticed when the author asked for an honest commit history | Copies were kept from Stage 1, and the gap is recorded in `docs/STAGES.md` |
-
-One issue came from the author running the site. The log they shared showed product images being given
-up on after 5 seconds. The AI then timed 80 image downloads, and all took under 1.4 seconds, so it was
-a brief slow spell. It is recorded as a known limit in `DECISIONS.md`.
-
-**[AUTHOR TO ADD: anything you found or changed in your own review]**
 
 The lesson: two of these faults passed every automated test. Looking at the real site mattered.
 
