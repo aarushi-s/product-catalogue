@@ -128,7 +128,7 @@ describe('product page', () => {
     expect(document.title).toContain('Speaker');
 
     await user.click(main.getByRole('button', { name: 'Enquire' }));
-    expect(main.getByRole('region', { name: 'Enquiry' })).toBeInTheDocument();
+    expect(main.getByRole('heading', { name: 'Enquire about this product' })).toHaveFocus();
   });
 
   it.each([

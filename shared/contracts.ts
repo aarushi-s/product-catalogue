@@ -117,3 +117,12 @@ export const apiErrorSchema = z.object({
   }),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
+
+/** The first problem with each field, so the form and the API word errors the same way. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const { path, message } of error.issues) {
+    if (path.length > 0) fields[String(path[0])] ??= message;
+  }
+  return fields;
+}

@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import type { z } from 'zod';
-import type { ApiError, ErrorCode } from '../shared/contracts';
+import { fieldErrors, type ApiError, type ErrorCode } from '../shared/contracts';
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
@@ -47,11 +47,9 @@ export function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
 
-  const fields: Record<string, string> = {};
-  for (const { path, message } of result.error.issues) {
-    if (path.length > 0) fields[String(path[0])] ??= message;
-  }
-  throw new AppError('VALIDATION_FAILED', 'Please check the details you entered.', { fields });
+  throw new AppError('VALIDATION_FAILED', 'Please check the details you entered.', {
+    fields: fieldErrors(result.error),
+  });
 }
 
 export const apiNotFound: RequestHandler = () => {

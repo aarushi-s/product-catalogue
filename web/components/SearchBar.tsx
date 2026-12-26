@@ -25,7 +25,7 @@ export function SearchBar() {
         maxLength={100}
         aria-label="Search products"
         placeholder="Search products"
-        className="min-h-11 min-w-0 grow rounded-control border border-muted bg-surface px-3"
+        className="field"
       />
       <button type="submit" className="button">
         Search

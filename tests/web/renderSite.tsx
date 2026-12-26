@@ -8,13 +8,18 @@ import { audio, mensClothing } from '../fixtures';
 
 type Reply = () => Response | Promise<Response>;
 
-export const ok = (body: unknown): Reply => () => Response.json(body);
-export const fail = (status: number, code: ErrorCode, message = 'Try again shortly.'): Reply =>
-  () => Response.json({ error: { code, message } }, { status });
+export const ok = (body: unknown, status = 200): Reply => () => Response.json(body, { status });
+export const fail = (
+  status: number,
+  code: ErrorCode,
+  message = 'Try again shortly.',
+  fields?: Record<string, string>,
+): Reply => () => Response.json({ error: { code, message, fields } }, { status });
 
 /**
  * Renders the whole site at an address, with replies for the backend paths it needs.
- * Any other request fails the test, including one to another website.
+ * Paths that are not GET start with the method, as in "POST /api/enquiries".
+ * Any other request fails, including one to another website.
  */
 export function renderSite(address: string, replies: Record<string, Reply>) {
   const backend: Record<string, Reply> = {
@@ -22,10 +27,13 @@ export function renderSite(address: string, replies: Record<string, Reply>) {
     ...replies,
   };
   const requests: string[] = [];
-  vi.stubGlobal('fetch', async (url: string) => {
-    requests.push(url);
-    const reply = backend[url];
-    if (!reply) throw new Error(`Unexpected request: ${url}`);
+  const bodies: unknown[] = [];
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const path = init?.method ? `${init.method} ${url}` : url;
+    requests.push(path);
+    if (init?.body) bodies.push(JSON.parse(String(init.body)));
+    const reply = backend[path];
+    if (!reply) throw new Error(`Unexpected request: ${path}`);
     return reply();
   });
 
@@ -35,6 +43,8 @@ export function renderSite(address: string, replies: Record<string, Reply>) {
     user: userEvent.setup(),
     /** Requests so far, leaving out the category menu. */
     requests: () => requests.filter((url) => url !== '/api/categories'),
+    /** The JSON sent with each request that had a body. */
+    bodies,
     address: () => router.state.location.pathname + router.state.location.search,
     goBack: () => router.navigate(-1),
     /** Changes a reply, for example to recover from a failure. */

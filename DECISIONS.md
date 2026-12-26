@@ -51,11 +51,17 @@
   errors, retry and late replies. A library would earn its place once pages need shared caching.
 - **The website trusts the shape of successful API replies.** Both sides share the same types, and
   the backend has already validated the data. Error replies are checked.
+- **The form uses the same rules and wording as the API**, from `shared/`. Checking in the browser
+  is for convenience. The backend checks everything again.
+- **The form opens on the product page**, so the customer can still see the product.
+- **"Thank you" needs a 201 reply.** If the connection drops, the form says it could not confirm
+  the enquiry was sent, because it may have been.
 - **The look is a placeholder.** Colours, type and shape are in `web/theme.css`, and the name and
   strapline are in `web/brand.ts`, ready for the creative work.
 - **Zod's code generation is turned off**, because the strict CSP blocks it in the browser.
 
 ## Known limits
+- Details typed into the form are lost if the customer reloads or leaves the page.
 - Going back to a page loads its data again, because the website keeps no cache. The backend's
   cache makes this quick.
 - If the connection drops just after the mail server accepts an email, the customer sees an error

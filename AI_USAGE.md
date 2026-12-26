@@ -53,6 +53,13 @@
   chose the placeholder name, wording and colours.
 - The AI checked the production build in a browser at desktop and phone sizes, with live data.
 
+### Stage 5: enquiry form
+- The AI wrote the enquiry form, the thank you message and their tests from the author's spec.
+- The AI moved one small function, which lists the problems with each field, from the server into
+  `shared/`, so the form and the API use the same wording. The enquiry API did not change.
+- The AI ran the whole journey in a browser with Mailpit: a form with mistakes, a real mail outage,
+  a retry that kept the customer's details, and a triple click that sent one email.
+
 ## Where the AI was wrong
 - An early plan would have sent Fake Store image links to the browser, breaking the rule that the
   client never calls it. The AI corrected this when planning again from the author's written
