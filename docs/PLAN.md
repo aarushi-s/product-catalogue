@@ -1,6 +1,7 @@
 # Implementation plan
 
-Approved before any code was written. Reasons for the choices are in `DECISIONS.md`.
+The plan was approved before any code was written. This copy matches what was built: `docs/STAGES.md`
+records what changed along the way, and `DECISIONS.md` gives the reasons.
 
 ## Architecture
 ```
@@ -40,5 +41,5 @@ Errors: `{ "error": { "code", "message", "fields"? } }`
 - [x] 4. Browsing pages
 - [x] 5. Enquiry form
 - [x] 6. Docker and full journey check
-- [ ] 7. Documents and fresh-copy check
+- [x] 7. Documents and fresh-copy check
 - [ ] 8. Owner review

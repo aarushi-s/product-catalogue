@@ -1,82 +1,81 @@
 # AI usage
 
-> Draft log, kept during the build. The author must check and complete it before submission.
+> Drafted by the AI from the working session. **The author must check it, complete the marked
+> placeholders, and delete this note before submission.**
 
 ## Tools
-- Claude Code with Claude Opus 5.6
 
-## Agent instructions and plan
-- `AGENTS.md` (`CLAUDE.md` points to it)
-- `docs/PLAN.md`
+- **Claude Code**, in the Claude desktop app, with **Claude Opus 5.6**. It wrote the code, tests and
+  documents, and ran the checks.
+- **[AUTHOR TO CONFIRM: any other AI tools used, for example to draft prompts]**
 
-## Moments that shaped the solution
-1. Asked for questions and a plan before any implementation.
-2. Gave a written spec: stack, provider interfaces, and logic kept out of the routes.
-3. Refined the plan: restricted the image proxy, deferred fallbacks, and kept shared contracts
-   only if they needed no monorepo setup. This led to a single package.
-4. Asked for separate development and production CSP, and an image cache with both a time limit
-   and a size limit.
+## How the work was directed
 
-5. Gave a detailed Stage 1 spec, including the failure cases the provider and cache must handle.
+The author asked for questions and a plan first, then approved the work one stage at a time. Each
+stage had a written specification, and the AI had to stop and report before the next one.
 
-## Work log
-### Stage 1: contracts and product provider
-- The AI wrote `shared/contracts.ts`, `server/errors.ts`, `server/cache.ts`, the `ProductProvider`
-  interface, `FakeStoreProductProvider`, and their tests.
-- The AI chose to skip malformed products, to separate "missing" from "unavailable", and to accept
-  only whole-number IDs in the Fake Store provider. An ID of `categories` would otherwise have
-  called a different endpoint.
-- Checks beyond the test suite: broke the code in six ways on scratch copies to confirm that tests
-  failed each time, and ran the provider against the live API and a stalled local server.
+| File | Purpose |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Rules for coding agents: boundaries, security, working style |
+| [`CLAUDE.md`](CLAUDE.md) | Points Claude Code to `AGENTS.md`, so there is one set of rules |
+| [`docs/PLAN.md`](docs/PLAN.md) | The approved plan and API |
+| [`docs/STAGES.md`](docs/STAGES.md) | What each stage contained and how it was checked |
 
-### Stage 2: catalogue API
-- The AI wrote `CatalogueService`, the catalogue routes, the shared error handler, the image proxy,
-  and their tests.
-- The AI picked the 5 featured product IDs as an example. The author should confirm or change them
-  in `server/config/featured.ts`.
-- Checks beyond the test suite: broke the image, sorting and search rules in six ways on scratch
-  copies to confirm that tests failed each time, ran every endpoint against the live API, and ran
-  the server with the product source unavailable.
+## Key prompts
 
-### Stage 3: enquiry API
-- The AI wrote the `EmailProvider` interface, `SmtpEmailProvider`, `EnquiryService`, the enquiry
-  route and their tests, from the author's detailed spec.
-- The AI added three things the spec did not ask for: a `TRUSTED_PROXIES` setting, so rate
-  limiting works behind a load balancer; a refusal to send a mail login without encryption; and a
-  startup check for half-completed mail logins.
-- Checks beyond the test suite: sent a real enquiry through Mailpit with awkward characters in the
-  name and message; tried mail servers that refused, stalled, were offline or had no encryption;
-  and broke the code in six ways on scratch copies to confirm that tests failed each time.
+Quoted from the session:
 
-### Stage 4: browsing pages
-- The AI wrote the theme, API client, components, pages and UI tests from the author's spec, and
-  chose the placeholder name, wording and colours.
-- The AI checked the production build in a browser at desktop and phone sizes, with live data.
+1. *"ask me questions before implementing anything and share the plan."* Nothing was built until the
+   fourth version of the plan was approved.
+2. *"Product data source, email provider and UI must be replaceable without major changes. Do not
+   overengineer."* This led to the two provider interfaces and the single theme file.
+3. *"Keep the shared contracts package only if it can be implemented without unnecessary monorepo
+   configuration complexity."* The AI then proposed one project with a `shared/` folder instead.
+4. *"Defer last-good-copy and local fallback mechanisms."* The AI had proposed both. The author cut
+   them to protect the time-box.
+5. *"Ensure a failed email never produces a successful response."* This set the central rule of the
+   enquiry feature, which the service, API and form each have tests for.
 
-### Stage 5: enquiry form
-- The AI wrote the enquiry form, the thank you message and their tests from the author's spec.
-- The AI moved one small function, which lists the problems with each field, from the server into
-  `shared/`, so the form and the API use the same wording. The enquiry API did not change.
-- The AI ran the whole journey in a browser with Mailpit: a form with mistakes, a real mail outage,
-  a retry that kept the customer's details, and a triple click that sent one email.
+## Decisions the AI influenced
 
-### Stage 6: Docker
-- The AI wrote the Docker files, the clean shutdown and the README from the author's spec.
-- The AI started everything from a clean copy with no `.env`, planted fake secret files to confirm
-  they stayed out of the image, and ran the full journey in a browser with a mail outage.
-- While running the site, the author found that slow product images were being given up on. The AI
-  measured it, and it is recorded as a known limit in `DECISIONS.md`.
+The author approved the overall design. The AI proposed these details, which the author should be ready
+to defend:
 
-## Where the AI was wrong
-- An early plan would have sent Fake Store image links to the browser, breaking the rule that the
-  client never calls it. The AI corrected this when planning again from the author's written
-  requirement.
-- The first version of the cache needed type casts and kept an expired entry if reloading it
-  failed. The AI found both when reviewing its own code, before the tests were written.
-- The first version of the image data parsing was more complicated than needed. The AI simplified
-  it when reviewing its own code.
-- Stage 4 passed every test with two faults that only showed in a real browser: tall pictures made
-  product tiles uneven, and Zod triggered a CSP error on every page. The AI found both by looking
-  at the running site, and fixed them.
-- The server's startup message gave port 3000, which is wrong for anyone using Docker, where the
-  site is on 8080. The AI noticed when starting the containers, and reworded it.
+- Hand-picked featured products, but rating-based ranking in categories.
+- **The 5 featured products themselves**, as examples. See `server/config/featured.ts`.
+- Treating "product missing" and "product data broken" as different errors.
+- One container for the website and API.
+- Validating data from Fake Store twice: its format, then ours.
+- Three safeguards beyond the specification: the `TRUSTED_PROXIES` setting, refusing to send a mail
+  login without encryption, and refusing to start with half a mail login.
+- The placeholder name, colours and wording.
+
+## What the AI got wrong
+
+| What went wrong | How it was found | What changed |
+|---|---|---|
+| An early plan sent Fake Store's image links to the browser, breaking the rule that the client never calls it | The AI re-planned against the author's written requirement and saw that the links point to Fake Store's own site | Images go through a restricted backend proxy |
+| Zod tried to generate code on every page, which our security policy blocks. All tests passed | The AI read the browser console while checking the production build | The feature was turned off, and a test keeps it off |
+| Tall pictures stretched their tiles, so the grid was uneven. All tests passed | The AI looked at the running site | Pictures no longer affect the tile's size |
+| The server announced "localhost:3000", which is wrong in Docker, where the site is on 8080 | The AI read the container's log as a reviewer would | The message now gives only the port |
+| The first cache kept an expired entry if reloading it failed, and needed type workarounds | The AI reviewed its own code before writing the tests | Expired entries are removed when read, and the workarounds are gone |
+| No copy of the project was kept after Stage 0, so it cannot have its own commit | The AI noticed when the author asked for an honest commit history | Copies were kept from Stage 1, and the gap is recorded in `docs/STAGES.md` |
+
+One issue came from the author running the site. The log they shared showed product images being given
+up on after 5 seconds. The AI then timed 80 image downloads, and all took under 1.4 seconds, so it was
+a brief slow spell. It is recorded as a known limit in `DECISIONS.md`.
+
+**[AUTHOR TO ADD: anything you found or changed in your own review]**
+
+The lesson: two of these faults passed every automated test. Looking at the real site mattered.
+
+## How the work was checked
+
+- **Tests with each feature:** 182 in total, using fakes instead of the internet.
+- **Every stage:** tests, type check and production build.
+- **Testing the tests:** in Stages 1 to 5, the AI broke the code in 6 ways per stage, on scratch
+  copies, to see whether the tests noticed. They caught all 30.
+- **Real services:** the live Fake Store API, real emails through Mailpit, and deliberately hostile or
+  broken local servers.
+- **A real browser:** the full journey, in the production build and in Docker, with a mail outage.
+- **Author review:** the author reviewed the AI's report and approved each stage before the next.
