@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* The look and feel lives here. Components use these names (bg-brand, font-sans),
+   so a rebrand starts by changing these values. */
+@theme {
+  --color-brand: #1f4d3f;
+  --color-brand-dark: #163a2f;
+  --color-surface: #ffffff;
+  --color-canvas: #f7f6f2;
+  --color-ink: #1c1f1d;
+  --color-muted: #5c645f;
+  --color-line: #dedcd4;
+  --color-danger: #a32a1c;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+}

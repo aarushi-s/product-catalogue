@@ -1,0 +1,93 @@
+import { z } from 'zod';
+
+// The API contract, in our own terms. Nothing here should reflect a particular
+// product source: providers convert their data into these shapes.
+
+// --- Catalogue ---
+
+/** IDs are strings because a future product source may not use numbers. */
+export const productIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid product ID');
+
+export const categorySlugSchema = z
+  .string()
+  .max(64)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Invalid category');
+
+export const searchTermSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter a search term')
+  .max(100, 'Use 100 characters or fewer');
+
+export const categorySchema = z.object({
+  slug: categorySlugSchema,
+  name: z.string().min(1),
+});
+export type Category = z.infer<typeof categorySchema>;
+
+export const productSchema = z.object({
+  id: productIdSchema,
+  title: z.string().min(1),
+  description: z.string(),
+  /** A path on our own API, never the product source's address. */
+  imageUrl: z.string().startsWith('/api/'),
+  price: z.object({
+    amount: z.number().nonnegative(),
+    currency: z.string().length(3),
+  }),
+  category: categorySchema,
+  rating: z.object({
+    average: z.number().min(0).max(5),
+    count: z.number().int().nonnegative(),
+  }),
+});
+export type Product = z.infer<typeof productSchema>;
+
+export const productImagePath = (id: string) => `/api/products/${id}/image`;
+
+// --- Enquiries ---
+
+// Name and email end up in email headers, where a line break could inject extra headers.
+const singleLine = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use ${max} characters or fewer`)
+    .regex(/^[^\r\n]*$/, 'Must be a single line');
+
+export const enquirySchema = z.object({
+  productId: productIdSchema,
+  name: singleLine(100).min(1, 'Enter your name'),
+  email: singleLine(254).pipe(z.email('Enter a valid email')),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+\d() .-]{6,30}$/, 'Enter a valid phone number')
+    .optional(),
+  message: z.string().trim().max(2000, 'Use 2000 characters or fewer').optional(),
+});
+export type Enquiry = z.infer<typeof enquirySchema>;
+
+// --- Errors ---
+
+export const errorCodeSchema = z.enum([
+  'VALIDATION_FAILED',
+  'BAD_REQUEST',
+  'NOT_FOUND',
+  'PAYLOAD_TOO_LARGE',
+  'RATE_LIMITED',
+  'INTERNAL_ERROR',
+  'EMAIL_FAILED',
+  'CATALOGUE_UNAVAILABLE',
+]);
+export type ErrorCode = z.infer<typeof errorCodeSchema>;
+
+export const apiErrorSchema = z.object({
+  error: z.object({
+    code: errorCodeSchema,
+    message: z.string(),
+    /** Messages by form field, for VALIDATION_FAILED. */
+    fields: z.record(z.string(), z.string()).optional(),
+  }),
+});
+export type ApiError = z.infer<typeof apiErrorSchema>;
