@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* The look and feel lives here. Components use these names (bg-brand, rounded-card,
+   text-title), so a rebrand starts by changing these values. The name and strapline
+   are in brand.ts. */
+@theme {
+  /* Colour */
+  --color-brand: #1f4d3f;
+  --color-brand-dark: #163a2f;
+  --color-on-brand: #ffffff;
+  --color-surface: #ffffff;
+  --color-canvas: #f7f6f2;
+  --color-ink: #1c1f1d;
+  --color-muted: #5c645f;
+  --color-line: #dedcd4;
+  --color-rating: #a3620a;
+  --color-danger: #a32a1c;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.2;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.4;
+
+  /* Spacing and shape: --spacing scales every margin, padding and gap */
+  --spacing: 0.25rem;
+  --container-page: 72rem;
+  --radius-card: 0.5rem;
+  --radius-control: 0.375rem;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control bg-brand px-5 font-medium text-on-brand hover:bg-brand-dark disabled:cursor-default disabled:opacity-60;
+  }
+
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-control border border-muted bg-surface px-3 aria-invalid:border-danger;
+  }
+}
